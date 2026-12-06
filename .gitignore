@@ -1,0 +1,35 @@
+# Reversa / planejamento local (nunca publicar)
+.reversa/
+_reversa_sdd/
+_reversa_forward/
+_reversa_docs/
+_reversa_bugs/
+
+# Bancos de dados, backups criptografados e manifestos locais
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.pfo
+*.seed-plan.json
+dashboard_*.html
+painel_*.html
+preview_*.html
+
+# Python / ambientes virtuais
+__pycache__/
+*.py[cod]
+.venv/
+.venv-pfo/
+venv/
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

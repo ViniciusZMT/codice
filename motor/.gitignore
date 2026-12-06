@@ -1,0 +1,27 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Local runtime data & secrets (never commit)
+*.db
+*.db-wal
+*.db-shm
+*.pfo
+.env
+.env.*
+logs/
+*.jsonl
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

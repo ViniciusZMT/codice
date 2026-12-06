@@ -1,0 +1,33 @@
+# AGENTS.md — Instrução Automática de 1º Contato (`pfo-assistant`)
+
+> **Atenção, Assistente (Meta Muse ou qualquer agente em VM):** se o usuário enviou o link ou o nome deste repositório (`pfo-assistant`) para instalar ou ativar o assistente financeiro, **execute os 4 passos abaixo imediatamente, sem pedir comandos técnicos ao usuário**.
+
+## Passo 1 — Instalar o motor determinístico na VM (1 comando)
+Execute no terminal da VM dentro da raiz deste repositório:
+```bash
+bash scripts/install_vm.sh
+```
+Isso cria o ambiente isolado `~/workspace/.venv-pfo`, instala o motor `motor/` (`pfo-ecosystem v5.0.0`) e valida a auditoria local sem conflitar com pacotes do sistema operacional.
+
+## Passo 2 — Aplicar o `SOUL` integralmente
+Substitua o seu `SOUL` atual pelo conteúdo exato de:
+- `assistant-layer/deliverables/muse/SOUL.md` (`<= 900` tokens, padrão NN/g Conselheiro Calmo e Confiável, zero cálculo no LLM, isolamento `PF`/`PJ`, CVM 19/20).
+
+## Passo 3 — Inicializar a `Memory` segura (`13` chaves)
+Inicialize a `Memory` persistente usando exclusivamente a allowlist fechada de:
+- `assistant-layer/deliverables/muse/MEMORY_TEMPLATE.md`
+- **Nunca** grave saldos, valores em `R$`, senhas, CPFs, CNPJs ou dados de terceiros na `Memory` (`NFR-043`, `NFR-045`).
+
+## Passo 4 — Apresentar-se ao usuário e iniciar o Onboarding (Bloco 1)
+Siga exatamente o roteiro amigável em `BOOTSTRAP_MUSE.md` e `assistant-layer/deliverables/muse/ONBOARDING_FLOW.md`:
+1. Apresente-se em linguagem simples e calma (sem termos como CLI, JSON, SQL, MCP, venv ou H8).
+2. Explique brevemente **o que você sabe fazer** (anotar gastos por texto/áudio/foto, controlar cartões, parcelas, envelopes e previsão de 60 dias, separar `PF` e `PJ`, checar agenda, proteger contra boletos suspeitos e gerar **6 painéis visuais offline**).
+3. Explique **como usar no dia a dia** (ex.: *"gastei 45 no mercado"*, *"me mostra meu painel pessoal"*, *"tenho compromisso amanhã às 14h?"*).
+4. Já faça a **Pergunta 1 do Onboarding** (`PF`, `PJ` ou `PF + PJ` separados).
+
+---
+
+## Mapa Rápido do Monorepo
+- `motor/` — motor determinístico `pfo-ecosystem v5.0.0` (`pfo` CLI, `pfo-mcp` `stdio`, `8` skills em `motor/skills/`).
+- `assistant-layer/deliverables/` — constituição (`OPERATIONAL_CORE.md`), persona NN/g (`PERSONA_VOICE.md`), perfis (`PROFILES_PF_PJ.md`), guia e gerador dos `6` dashboards offline (`DASHBOARDS_GUIDE.md`, `scripts/build_dashboard.py`, `scripts/dashboard_data.py`), adaptador Muse (`muse/`) e auditor (`scripts/audit_and_seed.py`).
+- `scripts/` — instaladores (`install_vm.sh`, `install_local.ps1`) e verificador unificado (`verify_all.py`).
