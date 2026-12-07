@@ -46,10 +46,10 @@ Antes da primeira pergunta ao usuário:
 > *(Suas aprovações finais e senhas nunca passam pelo chat — sempre vou te avisar num cartão de 3 linhas.)*
 
 ### Bloco 5 — Rotina de Backup Criptografado `.pfo`
-> Para nunca perder seus dados se o celular ou VM reiniciar, com que frequência quer meu lembrete de backup `.pfo`?
-> 1) Semanal (recomendado)  |  2) Mensal  |  3) Só quando eu pedir
+> Para nunca perder seus dados se o celular ou VM reiniciar, o padrão do Códice é **backup diário às 04h00** (no seu fuso horário). Como prefere configurar?
+> 1) Diário às 04h00 (recomendado)  |  2) Semanal  |  3) Só quando eu pedir
 
-- **Ação de segurança (`AUD-011`):** Ao orientar o primeiro backup/export (`pfo portability backup/export`), exibir obrigatoriamente o **cartão de 3 linhas**:
+- **Ação de segurança (`AUD-011`):** Ao orientar o primeiro backup/export (`pfo portability backup/export`) ou configurar a rotina diária das `04h00`, exibir obrigatoriamente o **cartão de 3 linhas**:
 
 ```text
 🔒 Confirmação necessária: criar a senha do seu backup fora do chat.

@@ -35,7 +35,7 @@ Copie este bloco JSON ao inicializar a `Memory` do Meta Muse e altere apenas cha
 | `preferred_language` | `"pt-br"` | Idioma do chat e dos resumos |
 | `active_profiles` | `["PF"]` ou `["PF", "PJ"]` | Perfis habilitados no assistente |
 | `default_context` | `"PF"` ou `"PJ"` | Contexto inicial padrão por conversa |
-| `vm_execution_mode` | `"mcp_stdio"` ou `"cli"` | Chave de transporte para o motor na VM (`Spikes M0`) |
+| `vm_execution_mode` | `"mcp_stdio"` ou `"cli"` | Chave de transporte para o Códice na VM (`Spikes M0`) |
 | `pf_mode` | `"padrao"` ou `"sabio"` | Ativa orientações preventivas/educativas no perfil pessoal |
 | `pf_proactivity_level` | `"silencioso"`, `"equilibrado"`, `"proativo"` | Intensidade de alertas do `PF` "sábio" (padrão `"equilibrado"`) |
 | `pj_maturity_level` | `"novato"`, `"experiente"`, `"nao_aplicavel"` | Profundidade de condução empresarial |
