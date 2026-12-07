@@ -11,8 +11,9 @@ Este guia existe para que o usuário final precise enviar **apenas o link (`http
    bash scripts/install_vm.sh
    ```
    - Instala `motor/` em `~/workspace/.venv-pfo`.
+   - Salva o banco SQLite e os backups no volume persistente `~/workspace/.pfo/pfo.db` e `~/workspace/.pfo/backups/` (mantendo symlink `~/.pfo → ~/workspace/.pfo` e evitando `/tmp`, que é efêmero).
+   - Se a VM reiniciar no futuro e perder o binário `pfo`, execute novamente `install_vm.sh` (reclonando `ViniciusZMT/codice` se necessário) e reconecte `~/workspace/.pfo/pfo.db` — ou restaure o último backup `.pfo` antes de rodar `core init`.
    - Roda `audit_and_seed.py audit-all` confirmando integridade.
-   - Usa disco persistente `~/workspace/` (evitando `/tmp`, que pode ser limpo entre sessões).
 2. **Trocar o `SOUL`:** copie integralmente `assistant-layer/deliverables/muse/SOUL.md` para o `SOUL` ativo do Meta Muse.
 3. **Inicializar a `Memory`:** grave apenas as `13` chaves seguras da allowlist em `assistant-layer/deliverables/muse/MEMORY_TEMPLATE.md` (`0` dados financeiros ou pessoais sensíveis).
 4. **Enviar a primeira apresentação ao usuário (sem jargão técnico)** usando o modelo abaixo e já iniciar o **Bloco 1** de `assistant-layer/deliverables/muse/ONBOARDING_FLOW.md`.

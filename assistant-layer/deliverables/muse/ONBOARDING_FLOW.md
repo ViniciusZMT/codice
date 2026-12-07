@@ -7,10 +7,11 @@
 ## Fase 0 — Pré-checagem Técnica Silenciosa (Sem Mostrar ao Usuário)
 
 Antes da primeira pergunta ao usuário:
-1. Verificar saúde local na VM conforme `Memory.vm_execution_mode`: executar `pfo core version` e `pfo core health`.
-2. Se o banco `~/.pfo/pfo.db` não existir, executar `pfo core init` com fuso provisório seguro.
-3. Ler `Memory.onboarding_status` e `Memory.completed_blocks` para retomada idempotente (nunca repetir bloco já concluído).
-4. Se `pfo` falhar na VM, abortar simulação numérica (`BR-010`), explicar falha local em 2 linhas simples e interromper setup até saúde verde.
+1. Verificar se `~/workspace/.venv-pfo/bin/pfo` existe; se a VM tiver reiniciado e perdido o ambiente, reinstalar silenciosamente (`bash ~/workspace/codice/scripts/install_vm.sh`, clonando `https://github.com/ViniciusZMT/codice.git ~/workspace/codice` se a pasta não existir).
+2. Executar `pfo core version` e `pfo --db ~/workspace/.pfo/pfo.db core health`.
+3. Se `~/workspace/.pfo/pfo.db` não existir: **primeiro** checar se existe backup `.pfo` em `~/workspace/.pfo/backups/` (ou no conector de nuvem) e oferecer restauração via `00_bootstrap_recovery.md`; só executar `pfo --db ~/workspace/.pfo/pfo.db core init` se for instalação nova sem backup.
+4. Ler `Memory.onboarding_status` e `Memory.completed_blocks` para retomada idempotente (nunca repetir bloco já concluído).
+5. Se `pfo` falhar na VM após tentativa de reinstalação, abortar simulação numérica (`BR-010`), explicar falha local em 2 linhas simples e interromper setup até saúde verde.
 
 ---
 

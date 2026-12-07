@@ -7,7 +7,9 @@ Execute no terminal da VM dentro da raiz deste repositório:
 ```bash
 bash scripts/install_vm.sh
 ```
-Isso cria o ambiente isolado `~/workspace/.venv-pfo`, instala o núcleo do Códice em `motor/` (`pfo v5.0.0`) e valida a auditoria local sem conflitar com pacotes do sistema operacional.
+Isso cria o ambiente isolado `~/workspace/.venv-pfo`, garante o banco e backups no volume persistente (`~/workspace/.pfo/pfo.db` e `~/workspace/.pfo/backups/`), instala o núcleo do Códice em `motor/` (`pfo v5.0.0`) e valida a auditoria local sem conflitar com pacotes do sistema operacional.
+
+> **Auto-recuperação pós-reset da VM:** se a VM reiniciar e perder o ambiente instalado, rode novamente `bash ~/workspace/codice/scripts/install_vm.sh` (ou clone `https://github.com/ViniciusZMT/codice.git ~/workspace/codice` se a pasta tiver sumido). O instalador reconecta automaticamente o banco persistente `~/workspace/.pfo/pfo.db`; caso o banco também tenha sido apagado, restaure o backup `.pfo` mais recente (`~/workspace/.pfo/backups/` ou Drive/OneDrive) seguindo `motor/skills/00_bootstrap_recovery.md` **antes** de executar `core init`.
 
 ## Passo 2 — Aplicar o `SOUL` integralmente
 Substitua o seu `SOUL` atual pelo conteúdo exato de:

@@ -13,21 +13,26 @@ Garantir inicialização segura, backup leve versionado em nuvem (Google Drive /
 5. **Privacidade em buscas externas (`BR-017`):** nunca inclua saldos, valores, quantidades, nome do Titular ou CNPJ em pesquisas web.
 
 ## Comandos Canônicos CLI (`kebab-case`)
-- Setup inicial: `pfo core init --json '{"contexts":["PF","PJ"],"timezone":"America/Sao_Paulo"}'`
-- Saúde do banco e permissões (`chmod 700 ~/.pfo`, `chmod 600 ~/.pfo/pfo.db`): `pfo core health`
-- Auditoria recente: `pfo core audit --json '{"limit":10}'`
-- Desfazer última alteração: `pfo core undo --json '{"audit_id":"aud_..."}'`
-- Backup local criptografado (stdin): `printf '%s' "$PFO_PASSPHRASE" | pfo portability backup --json '{"output_path":"~/.pfo/backups/snap.pfo","encrypt":true}' --passphrase-stdin`
+- Setup inicial (no volume persistente `~/workspace/.pfo/pfo.db`): `pfo --db ~/workspace/.pfo/pfo.db core init --json '{"contexts":["PF","PJ"],"timezone":"America/Sao_Paulo"}'`
+- Saúde do banco e permissões (`chmod 700 ~/workspace/.pfo`, `chmod 600 ~/workspace/.pfo/pfo.db`): `pfo --db ~/workspace/.pfo/pfo.db core health`
+- Auditoria recente: `pfo --db ~/workspace/.pfo/pfo.db core audit --json '{"limit":10}'`
+- Desfazer última alteração: `pfo --db ~/workspace/.pfo/pfo.db core undo --json '{"audit_id":"aud_..."}'`
+- Backup local criptografado (stdin): `printf '%s' "$PFO_PASSPHRASE" | pfo --db ~/workspace/.pfo/pfo.db portability backup --json '{"output_path":"~/workspace/.pfo/backups/snap.pfo","encrypt":true}' --passphrase-stdin`
 - Verificação sem alterar base local: `printf '%s' "$PFO_PASSPHRASE" | pfo portability verify --json '{"input_path":"snap.pfo"}' --passphrase-stdin`
 - Restauração pós-reset (com fallback para versão anterior se a última estiver corrompida): `printf '%s' "$PFO_PASSPHRASE" | pfo portability restore --json '{"candidate_paths":["v2.pfo","v1.pfo"]}' --passphrase-stdin`
 - Exportação / Importação para migração entre assistentes:
   - `pfo portability export --json '{"output_path":"migracao.pfo","encrypt":true}' --passphrase-stdin`
   - `pfo portability import --json '{"input_path":"migracao.pfo"}' --passphrase-stdin`
 
-## Roteiro de Recuperação Pós-Reset da VM (`FR-004`)
-1. Instale o pacote `pfo-ecosystem` em `~/.pfo/venv` (Python 3.11+).
-2. Baixe os últimos snapshots `.pfo` da pasta de backup no Google Drive / OneDrive via conector nativo (ordenados do mais recente para o mais antigo — retenção padrão: últimos 5 snapshots).
-3. Peça a frase-secreta ao Titular (se o snapshot for criptografado) e entregue via `stdin` ou `PFO_PASSPHRASE` (nunca grave em disco).
-4. Execute `pfo portability verify` e depois `pfo portability restore` passando `candidate_paths` do mais novo ao mais antigo; se o mais novo falhar integridade/checksum, o Códice restaura automaticamente o anterior íntegro.
-5. Execute `pfo core health` e confirme `status: "OK"`, `journal_mode: "wal"`, `foreign_keys: true` e contextos ativos.
-6. *(Nota pendente do Spike `T-001`)*: validar o fluxo exato de upload/download do conector nativo do Google Drive / OneDrive seguindo `docs/VM_SPIKES_CHECKLIST.md`.
+## Roteiro de Auto-Recuperação Pós-Reset da VM (`FR-004`)
+1. **Reinstalação automática do Códice:** se `~/workspace/.venv-pfo/bin/pfo` não existir (container da VM reciclado), execute silenciosamente:
+   - Se `~/workspace/codice` existir: `bash ~/workspace/codice/scripts/install_vm.sh`
+   - Se `~/workspace/codice` também tiver sumido: `git clone https://github.com/ViniciusZMT/codice.git ~/workspace/codice && bash ~/workspace/codice/scripts/install_vm.sh`
+2. **Checagem do banco persistente (`~/workspace/.pfo/pfo.db`):**
+   - Se `~/workspace/.pfo/pfo.db` sobreviveu ao reinício da VM, execute `pfo --db ~/workspace/.pfo/pfo.db core health` e retome normalmente sem criar banco novo.
+   - **Nunca** execute `core init` criando um banco vazio se `Memory.onboarding_status == "concluido"` ou se existirem backups `.pfo` disponíveis.
+3. **Restauração por backup `.pfo` (se o banco também tiver sumido):**
+   - Liste os últimos snapshots `.pfo` em `~/workspace/.pfo/backups/` e/ou baixe da pasta de backup no Google Drive / OneDrive via conector nativo (ordenados do mais recente para o mais antigo — retenção padrão: últimos 5 snapshots).
+   - Se o snapshot for criptografado, exiba o cartão de 3 linhas pedindo a frase-secreta fora do chat (`stdin` ou `PFO_PASSPHRASE`, nunca gravar em disco nem na `Memory`).
+   - Execute `pfo --db ~/workspace/.pfo/pfo.db portability verify` e depois `pfo --db ~/workspace/.pfo/pfo.db portability restore` passando `candidate_paths` do mais novo ao mais antigo; se o mais novo falhar integridade/checksum, o Códice restaura automaticamente o anterior íntegro.
+4. **Validação final:** execute `pfo --db ~/workspace/.pfo/pfo.db core health` e confirme `status: "OK"`, `journal_mode: "wal"`, `foreign_keys: true` e contextos ativos.
