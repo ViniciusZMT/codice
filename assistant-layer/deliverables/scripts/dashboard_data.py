@@ -45,7 +45,7 @@ class Engine:
     def active(self):
         result = self.query("core context list")
         if result is None:
-            raise ValueError("Não foi possível verificar os contextos no motor PFO v5.")
+            raise ValueError("Não foi possível verificar os contextos no Códice.")
         active = {item["id"] for item in result["contexts"] if item.get("is_active") is True}
         return tuple(ctx for ctx in CONTEXTS if ctx in active)
 
@@ -169,6 +169,69 @@ def local_indicators(db, context, first, last, include_expenses, include_transfe
     return result
 
 
+_RF_CLASSES = frozenset({"RENDA_FIXA_CDB", "RENDA_FIXA_LCI_LCA", "TESOURO_DIRETO"})
+
+
+def _enrich_ledger_and_ips(db, query, data, positions, last):
+    """Populate cost-basis concentration and IPS fallback when market/curve valuation is incomplete."""
+    catalog = {}
+    try:
+        with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+            for inst_id, asset_class, currency in conn.execute(
+                "SELECT id, asset_class, currency FROM instruments"
+            ):
+                catalog[str(inst_id)] = (str(asset_class), str(currency))
+    except sqlite3.Error:
+        return
+
+    brl_costs = []
+    cost_by_class = {}
+    for pos in positions:
+        if pos.get("quantity_unknown"):
+            continue
+        cost = pos.get("cost_total_cents")
+        if not isinstance(cost, int) or isinstance(cost, bool) or cost <= 0:
+            continue
+        asset_class, currency = catalog.get(str(pos.get("instrument_id")), ("", ""))
+        if currency != "BRL" or not asset_class:
+            continue
+        brl_costs.append(cost)
+        cost_by_class[asset_class] = cost_by_class.get(asset_class, 0) + cost
+
+    if brl_costs:
+        total_cost = sum(brl_costs)
+        data["ledger_total_cents"] = total_cost
+        data["concentration"] = Decimal(max(brl_costs)) * 100 / Decimal(total_cost)
+
+    ips = data.get("ips")
+    if ips and ips.get("valuation_complete") is not True and cost_by_class:
+        targets = ips.get("target_weights_pct") or {}
+        existing = ips.get("current_values_by_class_cents") or {}
+        merged = {}
+        agg_costs = {}
+        for asset_class, amount in cost_by_class.items():
+            key = "RENDA_FIXA" if asset_class in _RF_CLASSES and "RENDA_FIXA" in targets else asset_class
+            agg_costs[key] = agg_costs.get(key, 0) + amount
+        for key in sorted(set(existing) | set(agg_costs)):
+            val = existing.get(key, 0)
+            if not isinstance(val, int) or val <= 0:
+                val = agg_costs.get(key, 0)
+            if val > 0:
+                merged[key] = val
+        liquid_cash = ips.get("eligible_liquid_cash_cents")
+        if isinstance(liquid_cash, int) and liquid_cash > 0 and merged.get("CAIXA", 0) <= 0:
+            merged["CAIXA"] = liquid_cash
+        if merged:
+            fallback = query(
+                "wealth ips status",
+                as_of_date=last.isoformat(),
+                current_values_by_class_cents=merged,
+            )
+            if fallback is not None:
+                data["ips"] = fallback
+                data["ips_cost_basis"] = True
+
+
 def collect_live(engine, mode, contexts, month, ref_date, amortization, extra_expense):
     first, last = period(month, ref_date)
     snapshot = {}
@@ -224,13 +287,15 @@ def collect_live(engine, mode, contexts, month, ref_date, amortization, extra_ex
         if mode in {"profissional", "investimentos"}:
             data["ips"] = query("wealth ips status", as_of_date=last.isoformat())
             data["fgc"] = query("wealth fgc status", as_of_date=last.isoformat())
+            ledger = query("wealth ledger positions", as_of_date=last.isoformat())
+            positions = (ledger or {}).get("positions", [])
+            if ledger is not None:
+                data["cost_unknown"] = sum(row.get("cost_status") == "COST_UNKNOWN" for row in positions)
+                data["pending"] = sum(row.get("cost_status") == "PENDING_PROOF" for row in positions)
+                data["uses_ledger"] = bool(positions)
+            if positions:
+                _enrich_ledger_and_ips(engine.db, query, data, positions, last)
             if mode == "investimentos":
-                ledger = query("wealth ledger positions", as_of_date=last.isoformat())
-                if ledger is not None:
-                    positions = ledger.get("positions", [])
-                    data["cost_unknown"] = sum(row.get("cost_status") == "COST_UNKNOWN" for row in positions)
-                    data["pending"] = sum(row.get("cost_status") == "PENDING_PROOF" for row in positions)
-                    data["uses_ledger"] = bool(positions)
                 data["positions"] = query("wealth investment summary", reference_date=last.isoformat())
             if amortization:
                 loan = next((x for x in (data["loans"] or {}).get("loans", [])

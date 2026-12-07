@@ -124,7 +124,12 @@ def _resolve_reference_date(
 def compute_card_committed_cents(conn: sqlite3.Connection, card_id: str) -> int:
     """Compute exact committed credit card balance in cents (BR-003, BR-004).
 
-    committed_cents = max(0, SUM(active installments of active purchases) - SUM(invoice paid_cents)).
+    committed_cents = max(
+        0,
+        SUM(active installments of active purchases)
+        - SUM(active card refunds of active purchases)
+        - SUM(invoice paid_cents),
+    ).
     """
     inst_row = conn.execute(
         """
@@ -137,6 +142,17 @@ def compute_card_committed_cents(conn: sqlite3.Connection, card_id: str) -> int:
         """,
         (card_id,),
     ).fetchone()
+    refund_row = conn.execute(
+        """
+        SELECT COALESCE(SUM(cr.amount_cents), 0) AS total_refunds
+        FROM card_refunds cr
+        JOIN card_purchases cp ON cp.id = cr.purchase_id
+        WHERE cp.card_id = ?
+          AND cp.deleted_at IS NULL
+          AND cr.deleted_at IS NULL
+        """,
+        (card_id,),
+    ).fetchone()
     paid_row = conn.execute(
         """
         SELECT COALESCE(SUM(paid_cents), 0) AS total_paid
@@ -146,8 +162,9 @@ def compute_card_committed_cents(conn: sqlite3.Connection, card_id: str) -> int:
         (card_id,),
     ).fetchone()
     total_installments = int(inst_row["total_installments"])
+    total_refunds = int(refund_row["total_refunds"])
     total_paid = int(paid_row["total_paid"])
-    return max(0, total_installments - total_paid)
+    return max(0, total_installments - total_refunds - total_paid)
 
 
 def compute_invoice_total_cents(conn: sqlite3.Connection, invoice_id: str) -> int:

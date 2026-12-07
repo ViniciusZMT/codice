@@ -291,7 +291,11 @@ def _dre_sql() -> str:
                     SELECT 1 FROM bills b WHERE b.id = t.bill_id AND b.context_id = t.context_id
                         AND b.deleted_at IS NULL AND b.status <> 'CANCELADO'
                 )
-                THEN t.kind END AS accrual_kind
+                THEN t.kind
+                WHEN t.cash_transit = 0 AND t.transfer_group_id IS NOT NULL
+                AND t.transfer_nature IN ('PRO_LABORE', 'REEMBOLSO')
+                THEN 'OPEX'
+           END AS accrual_kind
         FROM tx t
     ), facts AS (
         SELECT accrual_day AS day, currency, kind,

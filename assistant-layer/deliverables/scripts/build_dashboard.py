@@ -598,6 +598,8 @@ def ips_card(data):
             if target is not None and low is not None and high is not None else unavailable("Meta ou banda não cadastrada."),
             f'<p class="caption tone {tone}">{esc(status_text)}</p>',
         ]))
+    if data.get("ips_cost_basis") and entries:
+        entries.append(note("Base parcial (valor aplicado): posições sem cotação ou curva consideradas pelo principal cadastrado."))
     return card("Política de investimentos (IPS)", "".join(entries) or unavailable("Política de investimentos indisponível."),
                 "Alocação atual, meta e banda cadastradas pelo Titular")
 
@@ -808,10 +810,14 @@ def positions_total(data):
     if data.get("uses_ledger"):
         ips = data.get("ips") or {}
         by_class = ips.get("current_values_by_class_cents")
-        if ips.get("valuation_complete") is not True or not by_class:
-            return None
-        # The IPS valuation can include bank cash; only asset classes enter this measure.
-        return sum(value for name, value in by_class.items() if name != "CAIXA")
+        if ips.get("valuation_complete") is True and by_class:
+            # The IPS valuation can include bank cash; only asset classes enter this measure.
+            non_cash = sum(value for name, value in by_class.items() if name != "CAIXA")
+            if non_cash > 0 or not isinstance(data.get("ledger_total_cents"), int):
+                return non_cash
+        if isinstance(data.get("ledger_total_cents"), int):
+            return data["ledger_total_cents"]
+        return None
     return positions.get("total_gross_cents")
 
 
@@ -894,7 +900,7 @@ def render_html(mode, snapshot, today, month, demo):
             badge, footer, cards = "Leitura matemática · CVM 19/20", COMPLIANCE, render_investments(snapshot)
         case _:
             raise ValueError("Modo de relatório desconhecido.")
-    origin = "Dados ilustrativos" if demo else "Dados do motor local"
+    origin = "Dados ilustrativos" if demo else "Dados do Códice local"
     stamp = f"Referência: {MONTHS[int(month[5:7])-1]} {month[:4]} · {origin}"
     if mode == "leigo":
         stamp = f"Gerado em {short_date(today.isoformat())} {today.year}, {datetime.now():%Hh%M} · {origin}"
@@ -959,7 +965,7 @@ def atomic_write(path, content):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Gera um dashboard HTML offline do motor PFO v5.")
+    parser = argparse.ArgumentParser(description="Gera um dashboard HTML offline do Códice.")
     parser.add_argument("--mode", choices=(*MODES, *ALIASES), default="leigo")
     parser.add_argument("--scope", choices=("auto", "pf", "pj", "pf_pj"), default="auto")
     parser.add_argument("--context", type=str.upper, choices=("PF", "PJ"))

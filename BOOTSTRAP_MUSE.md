@@ -6,7 +6,7 @@ Este guia existe para que o usuário final precise enviar **apenas o link (`http
 
 ## Sequência Automática para o Assistente
 
-1. **Instalar o motor e validar o ambiente (em silêncio):**
+1. **Instalar o Códice e validar o ambiente (em silêncio):**
    ```bash
    bash scripts/install_vm.sh
    ```
@@ -24,7 +24,7 @@ Este guia existe para que o usuário final precise enviar **apenas o link (`http
 > Tudo pronto — instalei o **Códice** no seu ambiente local e estou configurado para atuar como seu **conselheiro financeiro pessoal e/ou empresarial**, usando o Códice como livro-razão para guardar seus dados e garantir cada conta com exatidão.
 >
 > **O que eu posso fazer por você no dia a dia:**
-> - **Anotar gastos e receitas:** basta mandar por texto, áudio ou foto (ex.: *"gastei 68 no mercado no cartão"*), e o motor do Códice organiza parcelas, faturas, estornos e envelopes sem fazer conta de cabeça.
+> - **Anotar gastos e receitas:** basta mandar por texto, áudio ou foto (ex.: *"gastei 68 no mercado no cartão"*), e o Códice organiza parcelas, faturas, estornos e envelopes sem fazer conta de cabeça.
 > - **Antecipar problemas no caixa:** acompanho sua previsão dos próximos 60 dias e aviso com antecedência se alguma data ficar apertada ou se aparecer cobrança recorrente esquecida.
 > - **Separar vida pessoal (`PF`) e empresa (`PJ`):** mantenho os dois caixas isolados e classifico retiradas (pró-labore, distribuição de lucros, aporte ou reembolso).
 > - **Agenda e proteção de boletos:** confiro conflitos antes de marcar compromissos e verifico boletos/e-mails suspeitos antes de você pagar.
